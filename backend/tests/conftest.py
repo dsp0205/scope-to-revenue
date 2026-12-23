@@ -37,7 +37,15 @@ OWNER_KEY = "test-owner-key-1234567890"
 def _run(
     args: list[str], *, check: bool = True, input_bytes: bytes | None = None
 ) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(args, check=check, capture_output=True, input=input_bytes)
+    result = subprocess.run(args, check=False, capture_output=True, input=input_bytes)
+    if check and result.returncode != 0:
+        stderr = result.stderr.decode("utf-8", errors="replace").strip()
+        stdout = result.stdout.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(
+            f"command failed ({result.returncode}): {' '.join(args)}\n"
+            f"stdout: {stdout}\nstderr: {stderr}"
+        )
+    return result
 
 
 @pytest.fixture(scope="session")
@@ -64,10 +72,24 @@ def test_db_url() -> Iterator[str]:
         ]
     )
     try:
+        # The official image briefly starts a temporary server during initdb, so
+        # pg_isready can succeed and then the server restarts underneath us. Probe
+        # with an actual query and keep retrying until the final server answers.
         ready = False
         for _ in range(60):
             probe = _run(
-                ["docker", "exec", TEST_CONTAINER, "pg_isready", "-U", "postgres", "-d", TEST_DB],
+                [
+                    "docker",
+                    "exec",
+                    TEST_CONTAINER,
+                    "psql",
+                    "-U",
+                    "postgres",
+                    "-d",
+                    TEST_DB,
+                    "-c",
+                    "select 1",
+                ],
                 check=False,
             )
             if probe.returncode == 0:

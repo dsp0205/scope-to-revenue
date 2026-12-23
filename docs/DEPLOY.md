@@ -29,6 +29,22 @@ directory as the service root.
 - **Start:** `uv run scope-to-revenue serve --host 0.0.0.0 --port $PORT`
   (or `uv run uvicorn scope_to_revenue.app:create_app --factory --host 0.0.0.0 --port $PORT`)
 
+### Render Blueprint (repo-root `render.yaml`)
+
+1. Push this repo to GitHub.
+2. In Render: **New -> Blueprint**, select the repo, and apply `render.yaml`.
+3. Enter the two prompted secrets when prompted:
+   - `DATABASE_URL` — your Supabase session pooler URI (with `?sslmode=require`)
+   - `OWNER_ACCESS_KEY` — the same random key in your local `.env`
+4. Wait for `/api/health` to return `"status": "ok"`. Copy the service URL
+   (`https://scope-to-revenue-api.onrender.com`) — that is your `BACKEND_URL`.
+5. Optionally later in the Render dashboard: set `EMAIL_PROVIDER` to `agentmail` or `resend`
+   plus the provider secrets, add `CORS_ORIGINS`, or set `DBOS_ENABLED=true` +
+   `DBOS_SYSTEM_DATABASE_URL` (same Supabase session pooler URI) for durable timers.
+
+Render's free plan sleeps after idle; incoming webhooks wake the service and the
+in-process fallback poller dispatches due follow-ups on the next request/startup.
+
 Required environment variables (see `.env.example` for the complete list):
 
 | Variable | Value / notes |
