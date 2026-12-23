@@ -66,6 +66,26 @@ def _error_envelope(message: str, *, meta: dict[str, Any] | None = None) -> dict
     return {"success": False, "data": None, "error": message, "meta": meta}
 
 
+def _database_target_fingerprint(url: str) -> str:
+    """Non-secret summary of the configured DB URI for startup diagnostics."""
+    import hashlib
+    from urllib.parse import unquote, urlsplit
+
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return "unparseable"
+    username = unquote(parsed.username or "")
+    role, _, tenant = username.partition(".")
+    password = unquote(parsed.password or "")
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
+    return (
+        f"host={parsed.hostname} port={parsed.port} db={parsed.path.lstrip('/')!r} "
+        f"role={role!r} tenant_len={len(tenant)} pw_len={len(password)} "
+        f"query={parsed.query!r} url_len={len(url)} sha256={digest}"
+    )
+
+
 def _client_key(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded.strip():
@@ -100,6 +120,7 @@ def create_app(
     scheduler: ReminderScheduler | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    logger.warning("database target: %s", _database_target_fingerprint(settings.database_url))
     repository = repo or Repository(settings.database_url)
     if extractor is None:
         guard = (
