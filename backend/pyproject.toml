@@ -1,0 +1,51 @@
+[project]
+name = "scope-to-revenue-backend"
+version = "0.1.0"
+description = "Scope-to-Revenue backend: email ingress, contract audit, deterministic pricing, durable workflows, MCP server"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "dbos>=3.9,<4",
+  "fastapi>=0.168,<1",
+  "fastmcp>=4.2,<5",
+  "httpx>=0.29,<1",
+  "pydantic>=2.11,<3",
+  "pydantic-ai>=2.84,<3",
+  "pydantic-settings>=2.16,<3",
+  "psycopg[binary]>=3.3,<4",
+  "tzdata>=2026.6",
+  "uvicorn[standard]>=0.58,<1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2,<10",
+  "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "db: integration tests that need a Postgres DATABASE_URL",
+  "live: tests that call a real LLM provider (skipped unless configured)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+# Long prompt templates and signed-draft sentences are kept on one line on purpose.
+ignore = ["E501"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+scope-to-revenue = "scope_to_revenue.cli:main"
+scope-mcp = "scope_to_revenue.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scope_to_revenue"]

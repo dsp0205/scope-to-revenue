@@ -1,0 +1,158 @@
+{
+  "demo_client_slug": "northstar-coffee",
+  "contract_clause_refs": ["1.1", "2.1", "2.2", "2.3", "5.1"],
+  "scenarios": [
+    {
+      "id": "standard_add_on",
+      "label": "Standard Add-On",
+      "description": "Authorized contact asks for one extra campaign landing page. Out of scope, priced from the rate card, no rush fee.",
+      "email": {
+        "rfc_message_id": "<standard-add-on-20260914@northstarcoffee.example>",
+        "from_name": "Maya Lindqvist",
+        "from_email": "maya@northstarcoffee.example",
+        "to_email": "studio@scope-to-revenue.example",
+        "subject": "One more landing page for the fall roast?",
+        "body_text": "Hi team,\n\nWe're launching the Fall Roast blend in October and I'd love a dedicated landing page for it - hero section, tasting notes, and a sign-up form that feeds our newsletter.\n\nNo rush at all: could it be ready by Wednesday, September 30 at 5:00 PM ET? Please send over a quote first.\n\nThanks,\nMaya Lindqvist\nFounder, Northstar Coffee\nmaya@northstarcoffee.example",
+        "received_at": "2026-09-14T14:05:00Z"
+      },
+      "expected": {
+        "sender_mismatch": false,
+        "requested_deadline": "2026-09-30T21:00:00Z",
+        "rush_fee_applies": false,
+        "has_manual_items": false,
+        "items": [
+          {
+            "description": "Fall Roast campaign landing page",
+            "sku": "LANDING-PAGE",
+            "quantity": 1,
+            "in_scope": false,
+            "pricing_status": "priced",
+            "clause_ref": "2.2",
+            "unit_price_cents": 35000,
+            "line_total_cents": 35000
+          }
+        ],
+        "subtotal_cents": 35000,
+        "rush_fee_cents": 0,
+        "total_cents": 35000
+      }
+    },
+    {
+      "id": "rush_deadline",
+      "label": "Rush Deadline",
+      "description": "Landing page requested for Thursday 9:00 AM ET from a Monday 10:05 AM ET email: under 48 business hours, so the 25% rush fee applies.",
+      "email": {
+        "rfc_message_id": "<rush-deadline-20260914@northstarcoffee.example>",
+        "from_name": "Maya Lindqvist",
+        "from_email": "maya@northstarcoffee.example",
+        "to_email": "studio@scope-to-revenue.example",
+        "subject": "Need a landing page by Thursday morning - rush?",
+        "body_text": "Hi team,\n\nWe just locked in a partner event for this Thursday and need a simple landing page for it. Could it be live by Thursday, September 17 at 9:00 AM ET? I know that's tight - happy to pay a rush fee if that is what it takes.\n\nThanks,\nMaya Lindqvist\nFounder, Northstar Coffee\nmaya@northstarcoffee.example",
+        "received_at": "2026-09-14T14:05:00Z"
+      },
+      "expected": {
+        "sender_mismatch": false,
+        "requested_deadline": "2026-09-17T13:00:00Z",
+        "rush_fee_applies": true,
+        "has_manual_items": false,
+        "items": [
+          {
+            "description": "Partner event landing page",
+            "sku": "LANDING-PAGE",
+            "quantity": 1,
+            "in_scope": false,
+            "pricing_status": "priced",
+            "clause_ref": "2.2",
+            "unit_price_cents": 35000,
+            "line_total_cents": 35000
+          }
+        ],
+        "subtotal_cents": 35000,
+        "rush_fee_cents": 8750,
+        "total_cents": 43750
+      }
+    },
+    {
+      "id": "mismatched_sender",
+      "label": "Mismatched Sender",
+      "description": "Request signed by Maya but sent from a personal address that is not the authorized contract contact. Priced, but flagged for owner review before quoting.",
+      "email": {
+        "rfc_message_id": "<mismatched-sender-20260914@outlook.example>",
+        "from_name": "Maya Lindqvist",
+        "from_email": "northstar.maya@outlook.example",
+        "to_email": "studio@scope-to-revenue.example",
+        "subject": "Quick landing page for the holiday market",
+        "body_text": "Hi!\n\nWe got into the Saturday holiday market and I want a small landing page: map, vendor list, and a spot for pre-orders. No big rush - sometime in November is fine. Can you send a quote?\n\nThanks,\nMaya Lindqvist\nFounder, Northstar Coffee",
+        "received_at": "2026-09-15T18:30:00Z"
+      },
+      "expected": {
+        "sender_mismatch": true,
+        "sender_mismatch_detail_contains": ["northstar.maya@outlook.example", "maya@northstarcoffee.example"],
+        "requested_deadline": null,
+        "rush_fee_applies": false,
+        "has_manual_items": false,
+        "items": [
+          {
+            "description": "Holiday market landing page",
+            "sku": "LANDING-PAGE",
+            "quantity": 1,
+            "in_scope": false,
+            "pricing_status": "priced",
+            "clause_ref": "2.2",
+            "unit_price_cents": 35000,
+            "line_total_cents": 35000
+          }
+        ],
+        "subtotal_cents": 35000,
+        "rush_fee_cents": 0,
+        "total_cents": 35000
+      }
+    },
+    {
+      "id": "unlisted_request",
+      "label": "Unlisted Request",
+      "description": "Mixed request: two social posts are covered by the retainer, but podcast editing and RSS setup are not on the rate card and must be flagged for manual pricing.",
+      "email": {
+        "rfc_message_id": "<unlisted-request-20260915@northstarcoffee.example>",
+        "from_name": "Maya Lindqvist",
+        "from_email": "maya@northstarcoffee.example",
+        "to_email": "studio@scope-to-revenue.example",
+        "subject": "Social posts next week + a podcast question",
+        "body_text": "Hi team,\n\nTwo things:\n\n1. Could you schedule two social media posts for us next week?\n2. We started a podcast! Could you edit the first 20-minute episode (remove the filler, add an intro and outro) and set up the RSS feed?\n\nLet me know what that would cost.\n\nThanks,\nMaya Lindqvist\nFounder, Northstar Coffee\nmaya@northstarcoffee.example",
+        "received_at": "2026-09-15T15:00:00Z"
+      },
+      "expected": {
+        "sender_mismatch": false,
+        "requested_deadline": null,
+        "rush_fee_applies": false,
+        "has_manual_items": true,
+        "manual_pricing_required": true,
+        "items": [
+          {
+            "description": "Two social media posts",
+            "sku": null,
+            "quantity": 2,
+            "in_scope": true,
+            "pricing_status": "included",
+            "clause_ref": "1.1",
+            "unit_price_cents": null,
+            "line_total_cents": null
+          },
+          {
+            "description": "Podcast episode edit and RSS setup",
+            "sku": null,
+            "quantity": 1,
+            "in_scope": false,
+            "pricing_status": "manual_pricing_required",
+            "clause_ref": "2.1",
+            "unit_price_cents": null,
+            "line_total_cents": null
+          }
+        ],
+        "subtotal_cents": 0,
+        "rush_fee_cents": 0,
+        "total_cents": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (schema, lint, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Schema checks (ephemeral Postgres in Docker)
+        working-directory: .
+        run: |
+          set -euo pipefail
+          docker run -d --name schema-db \
+            -e POSTGRES_PASSWORD=postgres \
+            -e POSTGRES_DB=scope_to_revenue \
+            postgres:17-alpine
+          for _ in $(seq 1 60); do
+            if docker exec schema-db psql -U postgres -d scope_to_revenue -c 'select 1' >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec schema-db mkdir -p /work
+          docker cp supabase/. schema-db:/work/
+          for migration in supabase/migrations/*.sql; do
+            echo "==> $migration"
+            docker exec schema-db psql -v ON_ERROR_STOP=1 -U postgres -d scope_to_revenue \
+              -f "/work/migrations/$(basename "$migration")"
+          done
+          docker exec schema-db psql -v ON_ERROR_STOP=1 -U postgres -d scope_to_revenue -f /work/seed.sql
+          docker exec schema-db psql -v ON_ERROR_STOP=1 -U postgres -d scope_to_revenue -f /work/seed.sql
+          docker exec schema-db psql -v ON_ERROR_STOP=1 -U postgres -d scope_to_revenue \
+            -f /work/tests/0001_schema_test.sql
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Pytest (starts its own Docker Postgres and runs adversarial + unit tests)
+        run: uv run pytest
+
+  web:
+    name: Web (typecheck, unit tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
