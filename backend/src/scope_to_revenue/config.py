@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -63,6 +63,15 @@ class Settings(BaseSettings):
     # Public playground rate limit (per client IP, sliding window).
     playground_rate_limit: int = Field(default=20, ge=1, le=1000)
     playground_rate_window_seconds: int = Field(default=60, ge=1)
+
+    @field_validator("database_url", "dbos_system_database_url", mode="before")
+    @classmethod
+    def _strip_pasted_control_chars(cls, value: object) -> object:
+        # Env values pasted through dashboards/terminals can acquire a stray
+        # newline; libpq then fails with "database \"postgre<newline>s\" does not exist".
+        if isinstance(value, str):
+            return value.translate({ord(ch): None for ch in "\r\n\t"}).strip()
+        return value
 
     # Fallback poller (when DBOS is disabled) checks for due follow-ups.
     reminder_poll_seconds: int = Field(default=15, ge=1)
