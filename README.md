@@ -31,7 +31,7 @@ ingress adapters.
 ## Live stack monitor
 
 [`scripts/project_check.py`](scripts/project_check.py) checks the whole live stack with only
-the Python standard library and emails a pass/fail report to `deeppimpale11@gmail.com`:
+the Python standard library and emails a pass/fail report to `deeppimpale67@gmail.com`:
 
 - Vercel pages (`/`, `/playground`, `/login`) and their key content/links
 - Render API health + Supabase database ping (`/api/health` returns `status: ok`)
@@ -48,7 +48,7 @@ failing run emails **"ACTION NEEDED"** with every broken check and what to inspe
 
 **One-time email setup (needed before the first scheduled run):**
 
-1. Create a free [Resend](https://resend.com) account with `deeppimpale11@gmail.com` and copy
+1. Create a free [Resend](https://resend.com) account with `deeppimpale67@gmail.com` and copy
    an API key. The default `onboarding@resend.dev` sender can deliver to that signup address
    without a custom domain.
 2. Add it as a GitHub Actions secret (paste when prompted; never commit it):

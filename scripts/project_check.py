@@ -12,7 +12,7 @@ Uses only the Python standard library so GitHub Actions needs no install step.
 Email delivery (choose one):
   - Resend: set RESEND_API_KEY (optional ALERT_FROM_EMAIL)
   - SMTP:   set SMTP_USER + SMTP_PASS (optional SMTP_HOST, SMTP_PORT, ALERT_FROM_EMAIL)
-Recipient defaults to deeppimpale11@gmail.com (override with ALERT_TO_EMAIL).
+Recipient defaults to deeppimpale67@gmail.com (override with ALERT_TO_EMAIL).
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ from typing import Any
 DEFAULT_WEB_URL = "https://scope-to-revenue.vercel.app"
 DEFAULT_API_URL = "https://scope-to-revenue-api.onrender.com"
 DEFAULT_GITHUB_REPO = "dsp0205/scope-to-revenue"
-DEFAULT_RECIPIENT = "deeppimpale11@gmail.com"
+DEFAULT_RECIPIENT = "deeppimpale67@gmail.com"
 DEFAULT_RESEND_FROM = "Scope & Revenue Monitor <onboarding@resend.dev>"
 DEFAULT_SMTP_HOST = "smtp.gmail.com"
 DEFAULT_SMTP_PORT = 587

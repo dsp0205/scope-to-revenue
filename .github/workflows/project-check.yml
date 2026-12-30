@@ -34,7 +34,7 @@ jobs:
 
       - name: Check Vercel, Render, Supabase, GitHub, and email report
         env:
-          ALERT_TO_EMAIL: deeppimpale11@gmail.com
+          ALERT_TO_EMAIL: deeppimpale67@gmail.com
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}

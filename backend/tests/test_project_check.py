@@ -384,7 +384,7 @@ def test_email_config_prefers_resend_and_defaults_to_owner_recipient() -> None:
     kind, config = project_check.resolve_email_config({"RESEND_API_KEY": "re_test"})
 
     assert kind == "resend"
-    assert config["to"] == "deeppimpale11@gmail.com"
+    assert config["to"] == "deeppimpale67@gmail.com"
     assert config["from"] == project_check.DEFAULT_RESEND_FROM
     assert config["api_key"] == "re_test"
 
@@ -444,7 +444,7 @@ def test_send_email_posts_resend_payload_to_owner_recipient(
     assert kind == "resend"
     assert captured["url"] == "https://api.resend.com/emails"
     assert captured["auth"] == "Bearer re_test_key"
-    assert captured["payload"]["to"] == ["deeppimpale11@gmail.com"]
+    assert captured["payload"]["to"] == ["deeppimpale67@gmail.com"]
     assert captured["payload"]["subject"] == "Subject line"
     assert captured["payload"]["text"] == "Plain body"
     assert captured["payload"]["html"] == "<p>HTML body</p>"
@@ -466,7 +466,7 @@ def test_send_email_dispatches_to_smtp_when_configured(monkeypatch: pytest.Monke
     )
 
     assert kind == "smtp"
-    assert captured["config"]["to"] == "deeppimpale11@gmail.com"
+    assert captured["config"]["to"] == "deeppimpale67@gmail.com"
     assert captured["subject"] == "Subject"
 
 
