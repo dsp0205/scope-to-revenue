@@ -68,6 +68,7 @@ def http_request(
     json_body: Mapping[str, Any] | None = None,
     timeout: float = 30,
     retries: int = 0,
+    retry_delay: float = 5,
 ) -> HttpResponse:
     request_headers = {"User-Agent": USER_AGENT, "Accept": "application/json, text/html;q=0.9"}
     if headers:
@@ -90,13 +91,13 @@ def http_request(
             response_headers = {k.lower(): v for k, v in exc.headers.items()}
             if attempt < retries and exc.code in {429, 502, 503, 504}:
                 last_error = exc
-                time.sleep(4)
+                time.sleep(retry_delay)
                 continue
             return HttpResponse(status=exc.code, body=body, headers=response_headers)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
             if attempt < retries:
-                time.sleep(5)
+                time.sleep(retry_delay)
                 continue
     raise RuntimeError(f"request failed for {url}: {last_error}")
 
@@ -180,7 +181,14 @@ class ProjectChecker:
         return True, "200 · one-click visitor entry present"
 
     def _check_api_health(self) -> tuple[bool, str]:
-        response = http_request(f"{self.api_url}/api/health", timeout=120, retries=1)
+        # Render's free tier returns 503 while waking from idle; retry for up to
+        # ~75 seconds before treating the service as actually down.
+        response = http_request(
+            f"{self.api_url}/api/health",
+            timeout=60,
+            retries=5,
+            retry_delay=15,
+        )
         if response.status != 200:
             return False, f"HTTP {response.status}"
         payload = parse_json(response)

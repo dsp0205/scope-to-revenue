@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import sys
+import urllib.error
 from pathlib import Path
 from typing import Any
 
@@ -93,8 +95,94 @@ def test_overall_ok_requires_every_check_to_pass() -> None:
 
 
 # ---------------------------------------------------------------------------
+# HTTP retries
+# ---------------------------------------------------------------------------
+
+
+def test_http_request_retries_503_with_configured_delay(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = {"count": 0}
+    sleeps: list[float] = []
+
+    class FakeResponse:
+        status = 200
+
+        def __init__(self) -> None:
+            self.headers = {"Content-Type": "application/json"}
+
+        def __enter__(self) -> FakeResponse:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return b'{"ok": true}'
+
+    def fake_urlopen(request: Any, timeout: float) -> Any:
+        calls["count"] += 1
+        if calls["count"] <= 2:
+            raise urllib.error.HTTPError(
+                request.full_url, 503, "Service Unavailable", {}, io.BytesIO(b"starting")
+            )
+        return FakeResponse()
+
+    monkeypatch.setattr(project_check.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(project_check.time, "sleep", sleeps.append)
+
+    response = project_check.http_request(
+        "https://example.test/api/health", retries=2, retry_delay=15
+    )
+
+    assert response.status == 200
+    assert calls["count"] == 3
+    assert sleeps == [15, 15]
+
+
+def test_http_request_does_not_retry_non_transient_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = {"count": 0}
+
+    def fake_urlopen(request: Any, timeout: float) -> Any:
+        calls["count"] += 1
+        raise urllib.error.HTTPError(
+            request.full_url, 404, "Not Found", {}, io.BytesIO(b"missing")
+        )
+
+    monkeypatch.setattr(project_check.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(project_check.time, "sleep", lambda seconds: None)
+
+    response = project_check.http_request(
+        "https://example.test/missing", retries=3, retry_delay=15
+    )
+
+    assert response.status == 404
+    assert calls["count"] == 1
+
+
+# ---------------------------------------------------------------------------
 # Individual checks
 # ---------------------------------------------------------------------------
+
+
+def test_api_health_retries_generously_for_render_free_tier_cold_starts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, Any] = {}
+
+    def fake_request(url: str, **kwargs: Any) -> Any:
+        captured.update(kwargs)
+        return _json_response({"success": True, "data": {"status": "ok"}})
+
+    monkeypatch.setattr(project_check, "http_request", fake_request)
+
+    ok, _ = project_check.ProjectChecker()._check_api_health()
+
+    assert ok is True
+    assert captured["retries"] >= 5
+    assert captured["retry_delay"] >= 10
 
 
 def test_api_health_fails_when_supabase_ping_is_degraded(monkeypatch: pytest.MonkeyPatch) -> None:
