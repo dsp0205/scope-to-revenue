@@ -1,5 +1,7 @@
 import { proxyRequest } from "@/lib/backend";
 
+export const maxDuration = 60;
+
 const UUID_RE = /^[0-9a-fA-F-]{36}$/;
 
 export async function POST(

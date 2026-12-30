@@ -18,6 +18,7 @@ const SAMPLE_EMAIL = {
 export function PlaygroundClient() {
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [scenariosError, setScenariosError] = useState<string | null>(null);
+  const [scenariosReload, setScenariosReload] = useState(0);
   const [mode, setMode] = useState<"scenarios" | "custom">("scenarios");
   const [selected, setSelected] = useState<string>("");
   const [fromName, setFromName] = useState("");
@@ -30,6 +31,7 @@ export function PlaygroundClient() {
 
   useEffect(() => {
     let active = true;
+    setScenariosError(null);
     void apiFetch<ScenarioSummary[]>("/api/web/scenarios").then((response) => {
       if (!active) return;
       const items = response.data;
@@ -43,7 +45,7 @@ export function PlaygroundClient() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [scenariosReload]);
 
   async function runScenario(scenarioId: string) {
     setRunning(true);
@@ -158,9 +160,22 @@ export function PlaygroundClient() {
             {mode === "scenarios" ? (
               <div className="stack">
                 {scenariosError ? (
-                  <div className="alert alert-red">{scenariosError}</div>
+                  <div className="alert alert-red">
+                    <p style={{ margin: 0 }}>{scenariosError}</p>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ marginTop: 8 }}
+                      onClick={() => setScenariosReload((current) => current + 1)}
+                    >
+                      Retry
+                    </button>
+                  </div>
                 ) : scenarios.length === 0 ? (
-                  <p className="muted small">Loading scenarios…</p>
+                  <p className="muted small">
+                    Loading scenarios… (first load can take up to ~60s while the free API server
+                    wakes up)
+                  </p>
                 ) : (
                   <div className="scenario-list">
                     {scenarios.map((scenario, index) => (
@@ -192,6 +207,11 @@ export function PlaygroundClient() {
                     <span className="muted small">Runs use a fresh Message-ID each time.</span>
                   ) : null}
                 </div>
+                {running ? (
+                  <p className="muted small">
+                    First run after idle can take ~30–60s while the free API server wakes up.
+                  </p>
+                ) : null}
               </div>
             ) : (
               <form className="stack" onSubmit={runCustom}>
@@ -252,9 +272,16 @@ export function PlaygroundClient() {
                     Fill sample email
                   </button>
                 </div>
+                {running ? (
+                  <p className="muted small">
+                    First run after idle can take ~30–60s while the free API server wakes up.
+                  </p>
+                ) : null}
                 <p className="muted small">
                   Custom emails are forced onto the demo client (Northstar Coffee). Unknown senders
-                  are flagged as a sender mismatch for owner review.
+                  are flagged as a sender mismatch for owner review. This public demo uses the
+                  deterministic extractor (no LLM): known items are priced from the rate card and
+                  anything else is flagged <span className="mono">MANUAL_PRICING_REQUIRED</span>.
                 </p>
               </form>
             )}

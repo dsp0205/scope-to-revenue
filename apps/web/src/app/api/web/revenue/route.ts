@@ -1,5 +1,7 @@
 import { proxyRequest } from "@/lib/backend";
 
+export const maxDuration = 60;
+
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const limit = url.searchParams.get("limit");

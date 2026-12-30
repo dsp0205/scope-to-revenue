@@ -1,5 +1,7 @@
 import { proxyRequest } from "@/lib/backend";
 
+export const maxDuration = 60;
+
 const ALLOWED_STATUSES = new Set([
   "pending_analysis",
   "pending_decision",

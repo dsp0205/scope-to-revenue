@@ -10,7 +10,9 @@ export interface ProxyResult {
   retryAfter?: string | null;
 }
 
-const BACKEND_TIMEOUT_MS = 30_000;
+// Render free instances can take ~30-60s to wake from idle; keep the server-side
+// fetch under the route's 60s maxDuration while giving the backend room to start.
+const BACKEND_TIMEOUT_MS = 55_000;
 
 function errorEnvelope(message: string): Record<string, unknown> {
   return { success: false, data: null, error: message };
@@ -57,8 +59,8 @@ export async function callBackend(
   } catch (error) {
     const reason =
       error instanceof DOMException && error.name === "TimeoutError"
-        ? "backend request timed out"
-        : "backend is unavailable";
+        ? "The demo API is still waking up. Wait a few seconds and try again."
+        : "The demo API is unavailable right now. Try again shortly.";
     return { status: 502, payload: errorEnvelope(reason) };
   }
 }

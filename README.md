@@ -17,7 +17,11 @@ ingress adapters.
   exact contract clauses, rate-card match, and staged decision trace.
 - **Review Queue / Draft Preview / Revenue Tracker** are owner-only views behind `/login`.
 - **API health:** <https://scope-to-revenue-api.onrender.com/api/health>
-  (Render free tier can take ~30–60s to wake from idle).
+  (Render free tier can take ~30–60s to wake from idle; the playground shows a note and retries while it wakes).
+- **Demo mode:** the public playground runs the deterministic `StubExtractor` (no LLM key,
+  no API cost) — listed rate-card items are priced in Python and anything else is flagged
+  `MANUAL_PRICING_REQUIRED` rather than guessed. Set `LLM_MODEL` + `OPENAI_API_KEY` on the
+  backend to switch to Pydantic AI extraction under the daily spend cap.
 
 ## Status
 
@@ -190,6 +194,7 @@ key against the backend and sets an HMAC-signed HttpOnly `str_owner_session` coo
   scheduled. With `DBOS_ENABLED=true`, DBOS persists the timer in the system database;
   otherwise a lightweight poller and `POST /api/reminders/dispatch` process due reminders.
   Reminder staging is idempotent and never sends.
-- **Deploy:** see [docs/DEPLOY.md](docs/DEPLOY.md). Live Supabase/AgentMail/Resend/LLM
-  credentials are the only manual steps; everything else has been verified locally against
-  Docker Postgres and the deterministic extractor.
+- **Deploy:** see [docs/DEPLOY.md](docs/DEPLOY.md). Production runs on Supabase Postgres
+  (session pooler) + Render (FastAPI) + Vercel (Next.js). The current public deployment uses
+  the console email provider and deterministic extractor; AgentMail/Resend and `LLM_MODEL`
+  are optional follow-on env vars on Render.

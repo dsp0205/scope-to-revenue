@@ -39,7 +39,7 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<Clie
       ok: false,
       status: 0,
       data: null,
-      error: "Network error — check that the backend and web server are running.",
+      error: "Network error — the free demo API may be waking up. Wait a moment and try again.",
     };
   }
 }

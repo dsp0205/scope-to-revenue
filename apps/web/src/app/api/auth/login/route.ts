@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { createSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 import { callBackend } from "@/lib/backend";
 
+export const maxDuration = 60;
+
 const WINDOW_MS = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 10;
 const attempts = new Map<string, number[]>();
