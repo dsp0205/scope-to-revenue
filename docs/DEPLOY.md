@@ -135,8 +135,22 @@ and attach the Bearer key server-side. Public playground routes never attach the
    enter integer cents in the decision form.
 8. If `LLM_MODEL` is enabled, check `llm_spend_log` accumulates micro-USD cost and that
    extraction stops once `LLM_DAILY_SPEND_CAP_USD` is reached.
+9. Trigger **Project health check** from the GitHub Actions tab (or `gh workflow run
+   project-check.yml`) and confirm the report arrives at `deeppimpale11@gmail.com`.
 
-## 6. Rollback / reset
+## 6. Project health monitor
+
+[`.github/workflows/project-check.yml`](../.github/workflows/project-check.yml) runs
+`scripts/project_check.py` on the 1st, 11th, 21st, and 31st at 06:00 UTC and emails
+`deeppimpale11@gmail.com` via Resend (repository secret `RESEND_API_KEY`) or Gmail SMTP
+(secrets `SMTP_USER` + `SMTP_PASS`). Optional repository variables: `ALERT_FROM_EMAIL`,
+`SMTP_HOST`, `SMTP_PORT`; optional `ALERT_TO_EMAIL` overrides the recipient. Each run also
+commits `.github/project-check-status.json` to record the latest result and keep scheduled
+workflows from being disabled after 60 days without repository activity. Run it manually
+from the Actions tab (set `dry_run` to skip email) or locally:
+`python scripts/project_check.py --dry-run`.
+
+## 7. Rollback / reset
 
 - Demo data only: `POST /api/admin/reset-demo` (owner auth) or `uv run scope-to-revenue reset-demo`.
 - Never delete rows referenced by `revenue_log` (append-only ledger, `ON DELETE RESTRICT`).

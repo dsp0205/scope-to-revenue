@@ -28,6 +28,37 @@ ingress adapters.
   `MANUAL_PRICING_REQUIRED` rather than guessed. Set `LLM_MODEL` + `OPENAI_API_KEY` on the
   backend to switch to Pydantic AI extraction under the daily spend cap.
 
+## Live stack monitor
+
+[`scripts/project_check.py`](scripts/project_check.py) checks the whole live stack with only
+the Python standard library and emails a pass/fail report to `deeppimpale11@gmail.com`:
+
+- Vercel pages (`/`, `/playground`, `/login`) and their key content/links
+- Render API health + Supabase database ping (`/api/health` returns `status: ok`)
+- Vercel → Render → Supabase proxy: scenarios, visitor demo entry, owner queue read, and the
+  server-side owner key check (`/api/web/meta` reports `draft_only=true`)
+- GitHub: repo public, homepage set to the live site, README links the live demo
+
+[`.github/workflows/project-check.yml`](.github/workflows/project-check.yml) runs it on the
+1st, 11th, 21st, and 31st at 06:00 UTC (`cron: "0 6 */10 * *"`, the closest GitHub cron to
+every 10 days) and can also be run manually from the Actions tab. Each run commits
+`.github/project-check-status.json`, a tiny heartbeat that keeps GitHub from disabling the
+schedule after 60 days without repo activity. A passing run emails **"All systems OK"**; a
+failing run emails **"ACTION NEEDED"** with every broken check and what to inspect.
+
+**One-time email setup (needed before the first scheduled run):**
+
+1. Create a free [Resend](https://resend.com) account with `deeppimpale11@gmail.com` and copy
+   an API key. The default `onboarding@resend.dev` sender can deliver to that signup address
+   without a custom domain.
+2. Add it as a GitHub Actions secret (paste when prompted; never commit it):
+   `gh secret set RESEND_API_KEY --repo dsp0205/scope-to-revenue`
+3. Trigger a manual run: `gh workflow run project-check.yml --repo dsp0205/scope-to-revenue`
+   (add `-f dry_run=true` to skip email). Alternatively use Gmail SMTP by adding `SMTP_USER`
+   and `SMTP_PASS` (Gmail app password) secrets instead of `RESEND_API_KEY`.
+
+Run locally without sending email: `python scripts/project_check.py --dry-run`.
+
 ## Status
 
 - [x] **Development system** — cherry-picked ECC rules + 3 skills, `AGENTS.md`, `opencode.jsonc`
@@ -119,7 +150,8 @@ host port `55433`), applies all migrations, seeds before each test, and covers: 
 pricing/rush math, all 4 golden scenarios, webhook signature verification, provider
 payload normalization, Pydantic AI extraction with a test model + spend guard, API
 end-to-end flows, MCP tool calls, DBOS workflow scheduling, filters, drafts, sanitization,
-and 19 groups of adversarial/guardrail cases (`backend/tests/test_adversarial.py`).
+and 19 groups of adversarial/guardrail cases (`backend/tests/test_adversarial.py`), plus the
+live-stack monitor checks (`backend/tests/test_project_check.py`).
 
 ## Repository layout
 
@@ -127,6 +159,7 @@ and 19 groups of adversarial/guardrail cases (`backend/tests/test_adversarial.py
 AGENTS.md                     # Agent workflow + hard business guardrails
 opencode.jsonc                # Loads vendored ECC rules via `instructions`
 .github/workflows/ci.yml      # Backend (schema + ruff + pytest) and web (typecheck + test + build)
+.github/workflows/project-check.yml  # Every-10-days live stack check + email report
 docs/DEPLOY.md                # Supabase + backend + Vercel + email provider deploy guide
 .agents/                      # Vendored ECC rules/skills (no plugins/hooks)
 apps/web/                     # Next.js 16 dashboard (BFF routes, owner cookie auth, 4 views)
@@ -156,6 +189,7 @@ supabase/
 scripts/
   db-up.ps1                   # persistent dev Postgres (55432) + migrations + seed
   db-test.ps1                 # ephemeral schema verification (55432/55439)
+  project_check.py            # live Vercel/Render/Supabase/GitHub monitor + email report
 ```
 
 ## API surface
