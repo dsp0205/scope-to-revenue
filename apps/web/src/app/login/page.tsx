@@ -15,19 +15,24 @@ export default async function LoginPage() {
   return (
     <section className="login-shell">
       <div className="login-card">
+        <div className="login-brand">
+          <span className="brand-mark" aria-hidden="true">
+            S
+          </span>
+          <span>Scope &amp; Revenue</span>
+        </div>
         <div className="stack-sm">
           <span className="eyebrow">Owner desk</span>
-          <h1>Review queue, draft preview, revenue tracker.</h1>
-          <p className="muted">
-            Sign in with the owner access key. The key stays on the server: the browser only
-            receives a signed HttpOnly session cookie.
+          <h1>Welcome back to the desk.</h1>
+          <p className="muted small">
+            Sign in to review out-of-scope requests, stage draft replies, and track protected
+            revenue.
           </p>
         </div>
         <LoginForm />
         <p className="muted small">
-          Running locally with the defaults? The development key is <code>dev-owner-key</code>. Set{" "}
-          <code>OWNER_ACCESS_KEY</code> (and <code>SESSION_SECRET</code>) for anything real —
-          production refuses the default key.
+          The owner key stays on the server — the browser only receives a signed, HttpOnly session
+          cookie.
         </p>
       </div>
     </section>
