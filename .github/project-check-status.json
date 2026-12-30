@@ -1,61 +1,61 @@
 {
-  "ok": true,
-  "checked_at": "2026-12-30 17:20 UTC",
-  "headline": "Scope & Revenue: all systems OK",
+  "ok": false,
+  "checked_at": "2026-12-30 17:36 UTC",
+  "headline": "Scope & Revenue: 1 of 9 checks failing",
   "checks": [
     {
       "name": "Vercel home page",
       "ok": true,
       "detail": "200 \u00b7 hero, repo and LinkedIn links present",
-      "duration_ms": 520
+      "duration_ms": 882
     },
     {
       "name": "Vercel Playground page",
       "ok": true,
       "detail": "200 \u00b7 guided demo renders",
-      "duration_ms": 329
+      "duration_ms": 176
     },
     {
       "name": "Vercel owner demo page",
       "ok": true,
       "detail": "200 \u00b7 one-click visitor entry present",
-      "duration_ms": 267
+      "duration_ms": 144
     },
     {
       "name": "Render API + Supabase DB",
-      "ok": true,
-      "detail": "ok \u00b7 env=prod \u00b7 email=console \u00b7 llm=off \u00b7 dbos=off",
-      "duration_ms": 1199
+      "ok": false,
+      "detail": "HTTP 503",
+      "duration_ms": 4675
     },
     {
       "name": "Vercel -> Render scenarios API",
       "ok": true,
       "detail": "4 sample emails returned through Vercel -> Render",
-      "duration_ms": 657
+      "duration_ms": 20254
     },
     {
       "name": "Visitor demo entry",
       "ok": true,
       "detail": "200 \u00b7 signed visitor session cookie issued",
-      "duration_ms": 475
+      "duration_ms": 826
     },
     {
       "name": "Owner queue + Supabase read",
       "ok": true,
       "detail": "200 \u00b7 2 request(s) readable across Vercel -> Render -> Supabase",
-      "duration_ms": 1835
+      "duration_ms": 1587
     },
     {
       "name": "Vercel -> Render owner key check",
       "ok": true,
       "detail": "200 \u00b7 backend owner key accepted, draft_only=true",
-      "duration_ms": 293
+      "duration_ms": 427
     },
     {
       "name": "GitHub repo + README",
       "ok": true,
       "detail": "public \u00b7 homepage set \u00b7 README links live demo",
-      "duration_ms": 353
+      "duration_ms": 294
     }
   ]
 }
