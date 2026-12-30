@@ -1,12 +1,20 @@
-// Owner session gate. The backend owner key never leaves the server:
-// it lives in env, is used only inside server routes, and the browser only
-// receives an HttpOnly signed session cookie after a successful login.
+// Session gate. The backend owner key never leaves the server: it lives in
+// env, is used only inside server routes, and the browser only receives an
+// HttpOnly signed session cookie.
+//
+// Two signed roles exist:
+// - "owner": entered with OWNER_ACCESS_KEY; can reset/administer the demo.
+// - "demo": public visitor access to the shared demo workspace, created by
+//   the one-click demo entry route when PUBLIC_DEMO_ACCESS is enabled.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 export const SESSION_COOKIE = "str_owner_session";
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+export type SessionRole = "owner" | "demo";
+const SESSION_ROLES: ReadonlySet<string> = new Set<SessionRole>(["owner", "demo"]);
 
 function sessionSecret(): string {
   const configured = process.env.SESSION_SECRET?.trim();
@@ -18,13 +26,47 @@ function sessionSecret(): string {
   return `dev-only-session-secret:${ownerKey}`;
 }
 
-export function signSession(expEpochSeconds: number, secret = sessionSecret()): string {
-  return createHmac("sha256", secret).update(`owner.${expEpochSeconds}`).digest("base64url");
+function signPayload(role: SessionRole, expEpochSeconds: number, secret: string): string {
+  return createHmac("sha256", secret).update(`${role}.${expEpochSeconds}`).digest("base64url");
 }
 
-export function createSessionToken(nowEpochSeconds = Math.floor(Date.now() / 1000)): string {
+export function signSession(expEpochSeconds: number, secret = sessionSecret()): string {
+  return signPayload("owner", expEpochSeconds, secret);
+}
+
+export function createSessionToken(
+  nowEpochSeconds = Math.floor(Date.now() / 1000),
+  role: SessionRole = "owner",
+): string {
   const exp = nowEpochSeconds + SESSION_TTL_SECONDS;
-  return `owner.${exp}.${signSession(exp)}`;
+  return `${role}.${exp}.${signPayload(role, exp, sessionSecret())}`;
+}
+
+export function parseSessionToken(
+  token: string | undefined | null,
+  nowEpochSeconds = Math.floor(Date.now() / 1000),
+  secret = sessionSecret(),
+): SessionRole | null {
+  if (!token) {
+    return null;
+  }
+  const parts = token.split(".");
+  if (parts.length !== 3 || !SESSION_ROLES.has(parts[0])) {
+    return null;
+  }
+  const role = parts[0] as SessionRole;
+  const exp = Number(parts[1]);
+  if (!Number.isInteger(exp) || exp <= nowEpochSeconds || exp - nowEpochSeconds > SESSION_TTL_SECONDS + 60) {
+    return null;
+  }
+  const expected = signPayload(role, exp, secret);
+  const provided = parts[2];
+  const expectedBuffer = Buffer.from(expected);
+  const providedBuffer = Buffer.from(provided);
+  if (expectedBuffer.length !== providedBuffer.length) {
+    return null;
+  }
+  return timingSafeEqual(expectedBuffer, providedBuffer) ? role : null;
 }
 
 export function verifySessionToken(
@@ -32,25 +74,7 @@ export function verifySessionToken(
   nowEpochSeconds = Math.floor(Date.now() / 1000),
   secret = sessionSecret(),
 ): boolean {
-  if (!token) {
-    return false;
-  }
-  const parts = token.split(".");
-  if (parts.length !== 3 || parts[0] !== "owner") {
-    return false;
-  }
-  const exp = Number(parts[1]);
-  if (!Number.isInteger(exp) || exp <= nowEpochSeconds || exp - nowEpochSeconds > SESSION_TTL_SECONDS + 60) {
-    return false;
-  }
-  const expected = signSession(exp, secret);
-  const provided = parts[2];
-  const expectedBuffer = Buffer.from(expected);
-  const providedBuffer = Buffer.from(provided);
-  if (expectedBuffer.length !== providedBuffer.length) {
-    return false;
-  }
-  return timingSafeEqual(expectedBuffer, providedBuffer);
+  return parseSessionToken(token, nowEpochSeconds, secret) !== null;
 }
 
 export function sessionCookieOptions() {
@@ -63,9 +87,17 @@ export function sessionCookieOptions() {
   };
 }
 
-export async function isOwnerAuthenticated(): Promise<boolean> {
+export async function getSessionRole(): Promise<SessionRole | null> {
   const store = await cookies();
-  return verifySessionToken(store.get(SESSION_COOKIE)?.value);
+  return parseSessionToken(store.get(SESSION_COOKIE)?.value);
+}
+
+export async function isOwnerAuthenticated(): Promise<boolean> {
+  return (await getSessionRole()) !== null;
+}
+
+export function publicDemoAccessEnabled(): boolean {
+  return process.env.PUBLIC_DEMO_ACCESS?.trim().toLowerCase() !== "false";
 }
 
 export function ownerAccessKey(): string {

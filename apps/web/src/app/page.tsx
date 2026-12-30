@@ -118,15 +118,14 @@ export default function HomePage() {
           <div className="info-icon" aria-hidden="true">
             <LockIcon size={18} />
           </div>
-          <h3>What is the owner sign-in for?</h3>
+          <h3>Explore the owner desk — no key needed</h3>
           <p>
-            The Playground is the public front door. The owner area is the internal desk behind it:
-            choose Quote, Absorb, or Park, preview the saved reply draft, and watch revenue update.
-            It uses a shared demo key so visitors cannot change demo data by accident. You do not
-            need it to try the main workflow.
+            After a quote is checked, the owner desk is where the decision happens: choose Quote,
+            Absorb, or Park, preview the saved reply draft, and watch revenue update. Open it as a
+            visitor with one click — no access key or account required.
           </p>
           <Link href="/login" className="text-link">
-            Owner sign in →
+            Open the owner demo →
           </Link>
         </article>
       </section>

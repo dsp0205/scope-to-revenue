@@ -108,11 +108,18 @@ Environment variables (server-side only — never prefix with `NEXT_PUBLIC_`):
 | `BACKEND_URL` | Public HTTPS URL of the backend |
 | `OWNER_ACCESS_KEY` | Same long random key as the backend |
 | `SESSION_SECRET` | Same random secret used to sign the HttpOnly session cookie |
+| `PUBLIC_DEMO_ACCESS` | Optional; defaults to enabled. Set `false` to require the owner key |
 
-Sign in at `https://<web-host>/login` with `OWNER_ACCESS_KEY`. The key is verified against
-the backend, then exchanged for an HMAC-signed `str_owner_session` cookie (HttpOnly,
-SameSite=Lax, Secure in production, 7-day TTL). Owner BFF routes verify the cookie and
-attach the Bearer key server-side. Public playground routes never attach the owner key.
+Visitors open `https://<web-host>/login` and click **Open the owner demo — no key needed**.
+`POST /api/auth/demo` sets an HMAC-signed `str_owner_session` cookie (HttpOnly, SameSite=Lax,
+Secure in production, 7-day TTL) with the `demo` role. That role can explore the queue,
+decisions, drafts, and revenue but cannot call Reset demo. `PUBLIC_DEMO_ACCESS=false` turns
+the visitor entry off.
+
+The owner key path stays available under **Have the owner access key?** on the same page:
+the key is verified against the backend and exchanged for the `owner` role cookie, which
+requires the backend owner key and unlocks Reset demo. Owner BFF routes verify the cookie
+and attach the Bearer key server-side. Public playground routes never attach the owner key.
 
 ## 5. Post-deploy checklist
 

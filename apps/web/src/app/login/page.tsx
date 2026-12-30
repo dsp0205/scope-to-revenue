@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { DemoEntryButton } from "@/components/DemoEntryButton";
 import { LoginForm } from "@/components/LoginForm";
 import { isOwnerAuthenticated } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Owner sign in — Scope & Revenue",
+  title: "Owner demo — Scope & Revenue",
 };
 
 export default async function LoginPage() {
@@ -22,22 +23,25 @@ export default async function LoginPage() {
           <span>Scope &amp; Revenue</span>
         </div>
         <div className="stack-sm">
-          <span className="eyebrow">Owner demo area</span>
+          <span className="eyebrow">Owner demo</span>
           <h1>See the internal side of the demo.</h1>
           <p className="muted small">
-            The Playground already shows the public workflow — checking an email and calculating a
-            quote. Signing in unlocks the owner’s desk behind it: making a decision, previewing the
-            saved reply draft, and tracking revenue.
+            The Playground shows a quote. This is the desk behind it: choose Quote, Absorb, or
+            Park, preview the saved reply draft, and watch revenue update.
           </p>
         </div>
-        <LoginForm />
+        <DemoEntryButton />
         <p className="muted small">
-          This is a demo gate, not a customer account. It keeps visitors from changing the demo
-          data by accident. You do not need it to try the Playground.
+          No access key needed. You enter the shared Northstar Coffee demo workspace as a visitor
+          — decisions you make here are visible to other visitors.
         </p>
+        <details className="key-login">
+          <summary>Have the owner access key?</summary>
+          <LoginForm />
+        </details>
         <p className="muted small">
-          The access key is checked on the server — your browser only receives a signed session
-          cookie.
+          The owner key is only for maintaining the demo (it unlocks Reset demo). No account is
+          created, and the browser only receives a signed, HttpOnly session cookie.
         </p>
       </div>
     </section>

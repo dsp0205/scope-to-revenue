@@ -17,7 +17,7 @@ const TABS: { label: string; value: string }[] = [
   { label: "All", value: "all" },
 ];
 
-export function QueueClient() {
+export function QueueClient({ canReset = false }: { canReset?: boolean }) {
   const [tab, setTab] = useState("pending_decision");
   const [requests, setRequests] = useState<ScopeRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -127,14 +127,16 @@ export function QueueClient() {
           >
             Dispatch due follow-ups
           </button>
-          <button
-            type="button"
-            className="btn btn-danger"
-            onClick={() => void resetDemo()}
-            disabled={busy}
-          >
-            Reset demo
-          </button>
+          {canReset ? (
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => void resetDemo()}
+              disabled={busy}
+            >
+              Reset demo
+            </button>
+          ) : null}
         </div>
       </div>
 

@@ -36,7 +36,7 @@ export function LoginForm() {
   return (
     <form className="stack" onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="owner-key">Demo access key</label>
+        <label htmlFor="owner-key">Owner access key</label>
         <input
           id="owner-key"
           className="input"
@@ -54,8 +54,8 @@ export function LoginForm() {
           {error}
         </div>
       ) : null}
-      <button type="submit" className="btn btn-primary" disabled={loading || !accessKey.trim()}>
-        {loading ? "Checking…" : "Open the owner demo"}
+      <button type="submit" className="btn btn-secondary" disabled={loading || !accessKey.trim()}>
+        {loading ? "Checking…" : "Sign in with owner key"}
       </button>
     </form>
   );

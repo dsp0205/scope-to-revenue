@@ -2,7 +2,7 @@
 // handlers; those handlers attach the owner key server-side when needed.
 
 import { NextResponse } from "next/server";
-import { backendUrl, isOwnerAuthenticated, ownerAccessKey } from "./auth";
+import { backendUrl, getSessionRole, ownerAccessKey } from "./auth";
 
 export interface ProxyResult {
   status: number;
@@ -84,11 +84,22 @@ export function unauthorized(): NextResponse {
 export async function proxyRequest(
   request: Request,
   path: string,
-  options: { owner?: boolean; method?: "GET" | "POST"; forwardClientIp?: boolean } = {},
+  options: {
+    owner?: boolean;
+    ownerKeyOnly?: boolean;
+    method?: "GET" | "POST";
+    forwardClientIp?: boolean;
+  } = {},
 ): Promise<NextResponse> {
   const method = options.method ?? request.method.toUpperCase();
-  if (options.owner && !(await isOwnerAuthenticated())) {
-    return unauthorized();
+  if (options.owner) {
+    const role = await getSessionRole();
+    if (!role) {
+      return unauthorized();
+    }
+    if (options.ownerKeyOnly && role !== "owner") {
+      return NextResponse.json(errorEnvelope("owner key session required"), { status: 403 });
+    }
   }
   const headers: Record<string, string> = {};
   if (options.forwardClientIp) {

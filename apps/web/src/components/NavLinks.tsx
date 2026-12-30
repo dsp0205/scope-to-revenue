@@ -46,9 +46,9 @@ export function NavLinks({ authed }: { authed: boolean }) {
   } else {
     items.push({
       href: "/login",
-      label: "Owner sign in",
+      label: "Owner demo",
       icon: LockIcon,
-      match: (path) => path.startsWith("/login"),
+      match: (path) => path.startsWith("/login") || path.startsWith("/queue") || path.startsWith("/revenue") || path.startsWith("/requests"),
     });
   }
 

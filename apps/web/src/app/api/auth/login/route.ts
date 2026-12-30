@@ -2,39 +2,14 @@ import { NextResponse } from "next/server";
 
 import { createSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 import { callBackend } from "@/lib/backend";
+import { clientKey, createRateLimiter } from "@/lib/rateLimit";
 
 export const maxDuration = 60;
 
-const WINDOW_MS = 5 * 60 * 1000;
-const MAX_ATTEMPTS = 10;
-const attempts = new Map<string, number[]>();
-
-function clientKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded?.trim()) {
-    return forwarded.split(",")[0].trim();
-  }
-  return "local";
-}
-
-function isRateLimited(key: string): boolean {
-  const now = Date.now();
-  const recent = (attempts.get(key) ?? []).filter((ts) => now - ts < WINDOW_MS);
-  if (recent.length >= MAX_ATTEMPTS) {
-    attempts.set(key, recent);
-    return true;
-  }
-  recent.push(now);
-  attempts.set(key, recent);
-  if (attempts.size > 5000) {
-    attempts.clear();
-  }
-  return false;
-}
+const isRateLimited = createRateLimiter({ windowMs: 5 * 60 * 1000, maxAttempts: 10 });
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const key = clientKey(request);
-  if (isRateLimited(key)) {
+  if (isRateLimited(clientKey(request))) {
     return NextResponse.json(
       { success: false, data: null, error: "Too many sign-in attempts. Try again in a few minutes." },
       { status: 429, headers: { "Retry-After": "300" } },

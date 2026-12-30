@@ -2,10 +2,11 @@ import Link from "next/link";
 
 import { LogOutIcon } from "@/components/Icons";
 import { NavLinks } from "@/components/NavLinks";
-import { isOwnerAuthenticated } from "@/lib/auth";
+import { getSessionRole } from "@/lib/auth";
 
 export async function Nav() {
-  const authed = await isOwnerAuthenticated();
+  const role = await getSessionRole();
+  const authed = role !== null;
   return (
     <aside className="sidebar">
       <Link href="/" className="side-brand" aria-label="Scope and Revenue home">
@@ -30,10 +31,10 @@ export async function Nav() {
         </div>
         {authed ? (
           <form action="/api/auth/logout" method="post" className="side-account">
-            <span className="owner-chip">Owner demo</span>
+            <span className="owner-chip">{role === "owner" ? "Owner" : "Demo visitor"}</span>
             <button type="submit" className="side-signout">
               <LogOutIcon size={15} />
-              <span>Sign out</span>
+              <span>{role === "owner" ? "Sign out" : "Exit demo"}</span>
             </button>
           </form>
         ) : null}

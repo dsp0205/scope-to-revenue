@@ -75,9 +75,9 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000> → sign in with the dev owner key `dev-owner-key` →
-**Playground** to run the four golden scenarios or a custom email, **Review Queue** to
-make decisions, **Revenue** to see protected value.
+Open <http://localhost:3000> → **Playground** to run the four sample emails or a custom
+email, and **Owner demo** to open the shared owner workspace with one click (no key needed).
+The dev owner key `dev-owner-key` on the same page only unlocks the Reset demo control.
 
 Backend CLI (run from `backend/`):
 
@@ -166,14 +166,18 @@ Owner (`Authorization: Bearer <OWNER_ACCESS_KEY>`):
 - `POST /api/requests/{id}/client-response` · `POST /api/requests/{id}/reminder`
 - `POST /api/reminders/dispatch` · `GET /api/revenue` · `POST /api/admin/reset-demo`
 
-The Next.js app never exposes the owner key to the browser: `/api/auth/login` verifies the
-key against the backend and sets an HMAC-signed HttpOnly `str_owner_session` cookie;
-`/api/web/*` proxy routes attach the owner Bearer header server-side.
+The Next.js app never exposes the owner key to the browser: `/api/auth/demo` issues a
+signed HttpOnly `str_owner_session` cookie with the `demo` visitor role for the shared demo
+workspace (disable with `PUBLIC_DEMO_ACCESS=false`), while `/api/auth/login` verifies the
+owner key against the backend and issues the `owner` role cookie that also allows
+Reset demo. `/api/web/*` proxy routes attach the owner Bearer header server-side.
 
 ## Key decisions
 
 - **Auth / exposure:** owner dashboard behind a signed HttpOnly cookie (`SESSION_SECRET`);
-  public playground forced to the demo client (`clients.is_demo = true`) server-side and
+  public demo entry issues a `demo`-role visitor session for the shared demo workspace
+  (`PUBLIC_DEMO_ACCESS=false` disables it); the key-verified `owner` role alone can reset
+  the demo; public playground forced to the demo client (`clients.is_demo = true`) server-side and
   rate-limited; RLS enabled with zero policies on all 9 tables. The browser never touches
   Postgres; server code uses `DATABASE_URL` (service-role equivalent).
 - **Rush rule:** 25% (`2500 bps`) when the requested deadline is under 48 **business** hours,
