@@ -10,6 +10,15 @@ revenue protected at full list value.
 (Python 3.13) · Next.js 16 App Router (TypeScript) · AgentMail / Resend / console email
 ingress adapters.
 
+## Live demo
+
+- **Try it (no login):** <https://scope-to-revenue.vercel.app/playground>
+- Click **Rush deadline** → `$350.00` landing page + `$87.50` rush (25%) = `$437.50`, with the
+  exact contract clauses, rate-card match, and staged decision trace.
+- **Review Queue / Draft Preview / Revenue Tracker** are owner-only views behind `/login`.
+- **API health:** <https://scope-to-revenue-api.onrender.com/api/health>
+  (Render free tier can take ~30–60s to wake from idle).
+
 ## Status
 
 - [x] **Development system** — cherry-picked ECC rules + 3 skills, `AGENTS.md`, `opencode.jsonc`
@@ -19,6 +28,8 @@ ingress adapters.
 - [x] **Step 4** — Next.js dashboard: Live Playground, Review Queue, Request/Draft Preview, Revenue Tracker, owner login
 - [x] **Step 5** — DBOS 48-hour follow-up timer (with fallback poller) + FastMCP server with 4 tools
 - [x] **Step 6** — 19 adversarial/guardrail test groups, CI workflow, deployment guide
+- [x] **Live deployment** — Supabase Postgres + Render backend + Vercel Next.js demo
+  (`https://scope-to-revenue.vercel.app/playground`)
 
 ## Hard guardrails (enforced in code + tests)
 
