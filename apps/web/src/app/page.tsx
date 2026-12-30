@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { LockIcon, SparklesIcon } from "@/components/Icons";
+import { GitHubIcon, LinkedInIcon, LockIcon, SparklesIcon } from "@/components/Icons";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Scope & Revenue — simple scope-to-quote demo",
@@ -82,6 +83,26 @@ export default function HomePage() {
         <p className="home-note">
           No sign-in needed. Uses a sample client, Northstar Coffee, so you can test freely.
         </p>
+        <div className="home-credit">
+          <span>
+            Built by{" "}
+            <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer">
+              {SITE.authorName}
+            </a>
+          </span>
+          <span className="credit-sep" aria-hidden="true">
+            ·
+          </span>
+          <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+            <GitHubIcon size={14} /> Source on GitHub ↗
+          </a>
+          <span className="credit-sep" aria-hidden="true">
+            ·
+          </span>
+          <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer">
+            <LinkedInIcon size={14} /> LinkedIn ↗
+          </a>
+        </div>
       </section>
 
       <section className="home-section" id="how-it-works">

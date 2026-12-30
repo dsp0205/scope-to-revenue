@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { LogOutIcon } from "@/components/Icons";
+import { GitHubIcon, LinkedInIcon, LogOutIcon } from "@/components/Icons";
 import { NavLinks } from "@/components/NavLinks";
 import { getSessionRole } from "@/lib/auth";
+import { SITE } from "@/lib/site";
 
 export async function Nav() {
   const role = await getSessionRole();
@@ -28,6 +29,27 @@ export async function Nav() {
         <div className="side-status">
           <span className="status-dot" aria-hidden="true" />
           <span>Demo · replies stay as drafts</span>
+        </div>
+        <div className="side-credit">
+          <span className="side-author">Built by {SITE.authorName}</span>
+          <a
+            className="side-ext"
+            href={SITE.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <GitHubIcon size={14} />
+            <span>Source on GitHub</span>
+          </a>
+          <a
+            className="side-ext"
+            href={SITE.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <LinkedInIcon size={14} />
+            <span>LinkedIn</span>
+          </a>
         </div>
         {authed ? (
           <form action="/api/auth/logout" method="post" className="side-account">

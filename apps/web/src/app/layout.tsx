@@ -3,6 +3,7 @@ import { Montserrat } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { Nav } from "@/components/Nav";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -27,9 +28,31 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="app-main">
             <main className="page">{children}</main>
             <footer className="footer">
-              Scope &amp; Revenue is a demo project. Replies are saved as drafts for the owner to
-              review — nothing is sent to clients automatically. Prices are calculated in code from
-              the contract and rate card.
+              <div className="footer-credit">
+                <span>
+                  Built by{" "}
+                  <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                    {SITE.authorName}
+                  </a>
+                </span>
+                <span className="footer-sep" aria-hidden="true">
+                  ·
+                </span>
+                <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+                  Source on GitHub ↗
+                </a>
+                <span className="footer-sep" aria-hidden="true">
+                  ·
+                </span>
+                <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                  LinkedIn ↗
+                </a>
+              </div>
+              <p className="footer-note">
+                Scope &amp; Revenue is a demo project. Replies are saved as drafts for the owner to
+                review — nothing is sent to clients automatically. Prices are calculated in code
+                from the contract and rate card.
+              </p>
             </footer>
           </div>
         </div>

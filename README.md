@@ -10,6 +10,11 @@ revenue protected at full list value.
 (Python 3.13) · Next.js 16 App Router (TypeScript) · AgentMail / Resend / console email
 ingress adapters.
 
+**Built by [Deep Pimpale](https://www.linkedin.com/in/deep-pimpale-15616a218/)** ·
+[LinkedIn](https://www.linkedin.com/in/deep-pimpale-15616a218/) ·
+[GitHub](https://github.com/dsp0205) ·
+[Source repo](https://github.com/dsp0205/scope-to-revenue)
+
 ## Live demo
 
 - **Try it (no login):** <https://scope-to-revenue.vercel.app/playground>
