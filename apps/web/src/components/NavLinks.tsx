@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ChartIcon, InboxIcon, LockIcon, SparklesIcon } from "@/components/Icons";
+import { ChartIcon, HomeIcon, InboxIcon, LockIcon, SparklesIcon } from "@/components/Icons";
 
 interface NavItem {
   href: string;
@@ -16,10 +16,16 @@ export function NavLinks({ authed }: { authed: boolean }) {
   const pathname = usePathname();
   const items: NavItem[] = [
     {
+      href: "/",
+      label: "Home",
+      icon: HomeIcon,
+      match: (path) => path === "/",
+    },
+    {
       href: "/playground",
       label: "Playground",
       icon: SparklesIcon,
-      match: (path) => path === "/" || path.startsWith("/playground"),
+      match: (path) => path.startsWith("/playground"),
     },
   ];
   if (authed) {

@@ -25,9 +25,9 @@ export function LoginForm() {
         window.location.assign("/queue");
         return;
       }
-      setError(payload?.error ?? "Sign-in failed. Check the owner access key.");
+      setError(payload?.error ?? "Sign-in failed. Check the demo access key.");
     } catch {
-      setError("Network error — is the web server running?");
+      setError("Network error — the free demo server may be waking up. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -36,7 +36,7 @@ export function LoginForm() {
   return (
     <form className="stack" onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="owner-key">Owner access key</label>
+        <label htmlFor="owner-key">Demo access key</label>
         <input
           id="owner-key"
           className="input"
@@ -45,7 +45,7 @@ export function LoginForm() {
           required
           value={accessKey}
           onChange={(event) => setAccessKey(event.target.value)}
-          placeholder="Enter your owner access key"
+          placeholder="Enter the demo access key"
           maxLength={512}
         />
       </div>
@@ -55,7 +55,7 @@ export function LoginForm() {
         </div>
       ) : null}
       <button type="submit" className="btn btn-primary" disabled={loading || !accessKey.trim()}>
-        {loading ? "Verifying…" : "Enter the owner desk"}
+        {loading ? "Checking…" : "Open the owner demo"}
       </button>
     </form>
   );

@@ -19,27 +19,41 @@ const SAMPLE_EMAIL = {
 const GUARDRAILS = [
   {
     number: "01",
-    title: "No AI math",
-    body: "The model only extracts line items. Python computes every price and rush fee from the signed rate card.",
+    title: "Prices are calculated, not guessed",
+    body: "Every price and rush fee is computed in code from the signed rate card. AI never does the math.",
   },
   {
     number: "02",
-    title: "Draft-only email",
-    body: "Replies are stored as drafts in Postgres. There is no auto-send endpoint anywhere in the system.",
+    title: "Nothing is sent to clients",
+    body: "Every reply is saved as a draft for the owner to copy and review. There is no auto-send button.",
   },
   {
     number: "03",
-    title: "Strict idempotency",
-    body: "The RFC Message-ID is recorded before any extraction call. Duplicate emails stop at the door.",
+    title: "Duplicate emails are ignored",
+    body: "Each email has a unique ID that is checked first, so the same request can never be quoted twice.",
   },
   {
     number: "04",
-    title: "No invented rates",
-    body: "Unlisted items are flagged for manual pricing and carry no price until a human sets one.",
+    title: "Unlisted items need a human price",
+    body: "If a service is not on the rate card, the demo says so instead of inventing a number.",
   },
 ];
 
-export function PlaygroundClient() {
+function friendlyStep(step: string): string {
+  if (step.startsWith("Received <")) return "Email received and read";
+  if (step.includes("Message-ID newly recorded")) return "Checked the email ID — no duplicate found";
+  if (step.includes("Duplicate RFC Message-ID")) return "Duplicate email detected — stopped here";
+  if (step.includes("automated-email filter")) return "Checked the sender and message";
+  if (step.startsWith("Loaded contract + rate card"))
+    return "Matched the client to their contract and rate card";
+  if (step.startsWith("Extraction produced")) return "Found the requested items in the email";
+  if (step.startsWith("Deterministic pricing"))
+    return "Calculated the price in code from the rate card";
+  if (step.includes("Staged in Review Queue")) return "Saved for the owner to review — nothing sent";
+  return step;
+}
+
+export function PlaygroundClient({ authed = false }: { authed?: boolean }) {
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [scenariosError, setScenariosError] = useState<string | null>(null);
   const [scenariosReload, setScenariosReload] = useState(0);
@@ -141,19 +155,43 @@ export function PlaygroundClient() {
       <section className="pg-hero">
         <span className="pg-badge">
           <span className="pg-dot" aria-hidden="true" />
-          Public playground · Northstar Coffee demo
+          Free live demo · sample client: Northstar Coffee
         </span>
         <h1 className="pg-title">
-          What happens when a client asks for <em>one quick extra?</em>
+          See what a client’s “quick extra” is <em>really worth.</em>
         </h1>
         <p className="pg-lede">
-          Send a demo email through the real pipeline: Message-ID dedupe, contract audit,
-          deterministic rate-card pricing, and a staged request waiting for the owner’s decision.
-          Nothing is ever sent to the client.
+          Pick a sample client email below. The demo checks it against the contract, calculates the
+          exact price, and prepares a reply for the agency owner to review. It takes a few seconds,
+          and nothing is ever sent to a real client.
         </p>
       </section>
 
-      <section className="composer" aria-label="Run an email through the pipeline">
+      <section className="pg-guide" aria-label="How to test the demo">
+        <div className="pg-guide-step">
+          <span className="pg-guide-num">1</span>
+          <div>
+            <strong>Pick a sample email</strong>
+            <p>Choose one below, or switch to the second tab to write your own.</p>
+          </div>
+        </div>
+        <div className="pg-guide-step">
+          <span className="pg-guide-num">2</span>
+          <div>
+            <strong>Press “Check this request”</strong>
+            <p>The demo checks the contract and calculates the price in code.</p>
+          </div>
+        </div>
+        <div className="pg-guide-step">
+          <span className="pg-guide-num">3</span>
+          <div>
+            <strong>Read the result</strong>
+            <p>You get the quote, the rate-card match, and the reason for every charge.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="composer" aria-label="Try a client email">
         <div className="composer-top">
           <div className="segmented" role="tablist" aria-label="Email source">
             <button
@@ -166,7 +204,7 @@ export function PlaygroundClient() {
                 setError(null);
               }}
             >
-              Golden scenarios
+              Sample emails
             </button>
             <button
               type="button"
@@ -178,10 +216,10 @@ export function PlaygroundClient() {
                 setError(null);
               }}
             >
-              Write your own
+              Write your own email
             </button>
           </div>
-          <span className="composer-hint">Demo client only · rate limited</span>
+          <span className="composer-hint">No sign-in · rate-limited</span>
         </div>
 
         {mode === "scenarios" ? (
@@ -205,8 +243,8 @@ export function PlaygroundClient() {
               <div className="composer-loading">
                 <span className="spinner" aria-hidden="true" />
                 <p className="muted small">
-                  Loading scenarios… first load can take up to ~60s while the free API server wakes
-                  up.
+                  Loading sample emails… first load can take up to ~60s while the free demo server
+                  wakes up.
                 </p>
               </div>
             ) : (
@@ -232,10 +270,10 @@ export function PlaygroundClient() {
             <div className="composer-foot">
               <span className="muted small">
                 {running
-                  ? "Auditing… first run after idle can take ~30–60s while the free API server wakes up."
+                  ? "Checking… the first run after idle can take ~30–60s while the free demo server wakes up."
                   : selectedScenario
-                    ? "Runs use a fresh Message-ID each time."
-                    : "Pick a scenario to run."}
+                    ? "Each run creates a fresh sample request."
+                    : "Pick an email above to get started."}
               </span>
               <button
                 type="button"
@@ -243,7 +281,7 @@ export function PlaygroundClient() {
                 disabled={!selected || running}
                 onClick={() => runScenario(selected)}
               >
-                {running ? "Auditing…" : "Run scenario through pipeline"}
+                {running ? "Checking…" : "Check this request"}
               </button>
             </div>
           </div>
@@ -301,23 +339,23 @@ export function PlaygroundClient() {
             <div className="composer-foot">
               <div className="row">
                 <button type="button" className="btn btn-secondary" onClick={fillSample}>
-                  Fill sample email
+                  Use sample email
                 </button>
                 {running ? (
                   <span className="muted small">
-                    First run after idle can take ~30–60s while the free API server wakes up.
+                    First run after idle can take ~30–60s while the free demo server wakes up.
                   </span>
                 ) : null}
               </div>
               <button type="submit" className="btn btn-primary" disabled={running}>
-                {running ? "Auditing…" : "Audit this email"}
+                {running ? "Checking…" : "Check my email"}
               </button>
             </div>
             <p className="composer-note">
-              Custom emails are forced onto the demo client (Northstar Coffee). Unknown senders are
-              flagged as a sender mismatch for owner review. This public demo uses the deterministic
-              extractor (no LLM): known items are priced from the rate card and anything else is
-              flagged <span className="mono">MANUAL_PRICING_REQUIRED</span>.
+              Your email is handled as if it came into the Northstar Coffee demo. Unknown senders
+              are flagged for review. This public demo uses simple pattern matching (no AI model):
+              known services are priced from the rate card, and anything else is marked{" "}
+              <span className="mono">MANUAL_PRICING_REQUIRED</span> so a person can price it.
             </p>
           </form>
         )}
@@ -336,9 +374,9 @@ export function PlaygroundClient() {
           <div className="get-started-head">
             <div className="get-started-title">
               <SparklesIcon size={17} />
-              <h2>What every run checks</h2>
+              <h2>What the demo checks every time</h2>
             </div>
-            <span className="muted small">Guardrails applied before any reply is staged</span>
+            <span className="muted small">Simple rules, applied to every request</span>
           </div>
           <div className="guard-grid">
             {GUARDRAILS.map((item) => (
@@ -354,18 +392,30 @@ export function PlaygroundClient() {
         <section className="result-area run-result" aria-live="polite">
           <div className="result-head">
             <div>
-              <span className="section-label">Result</span>
+              <span className="section-label">Your result</span>
               <h2 className="result-title">{resultLabel}</h2>
             </div>
-            <Link href="/queue" className="btn btn-secondary btn-sm">
-              Open Review Queue →
-            </Link>
+            <div className="row">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setResult(null);
+                  setError(null);
+                }}
+              >
+                Try another email
+              </button>
+              <Link href={authed ? "/queue" : "/login"} className="btn btn-primary btn-sm">
+                {authed ? "Open Review Queue →" : "See the owner view →"}
+              </Link>
+            </div>
           </div>
 
           <div className="card card-tight">
             <div className="card-head" style={{ marginBottom: 12 }}>
               <div>
-                <span className="section-label">Pipeline trace</span>
+                <span className="section-label">What happened</span>
                 <h3 className="card-title" style={{ marginTop: 3 }}>
                   {result.request.total_cents > 0 ? (
                     <>
@@ -382,7 +432,7 @@ export function PlaygroundClient() {
             </div>
             <ol className="trace">
               {result.steps.map((step, index) => (
-                <li key={index}>{step}</li>
+                <li key={index}>{friendlyStep(step)}</li>
               ))}
             </ol>
           </div>

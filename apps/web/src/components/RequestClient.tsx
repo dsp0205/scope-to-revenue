@@ -187,7 +187,7 @@ export function RequestClient({ requestId }: { requestId: string }) {
       return;
     }
     if (result.data.reminded) {
-      setSuccessMsg("48-hour follow-up draft staged (still draft-only).");
+      setSuccessMsg("Follow-up reply saved as a draft for your review.");
       await refresh();
     } else {
       setSuccessMsg(result.data.reason ?? "Follow-up was not staged.");
@@ -355,7 +355,7 @@ export function RequestClient({ requestId }: { requestId: string }) {
                   {submitting ? "Staging draft…" : `Stage ${decision} draft`}
                 </button>
                 <span className="muted small">
-                  Draft-only: this saves a reply in Postgres and never sends email.
+                  This saves a reply draft for you to review — nothing is emailed.
                 </span>
               </div>
             </form>
@@ -435,7 +435,7 @@ export function RequestClient({ requestId }: { requestId: string }) {
             <div className="stack">
               <div className="draft-banner">
                 <span aria-hidden="true">✉</span>
-                Draft only — saved in Postgres. Never sent automatically.
+                Draft only — saved for your review. Never sent automatically.
               </div>
               <div className="stack-sm">
                 <span className="section-label">Subject</span>

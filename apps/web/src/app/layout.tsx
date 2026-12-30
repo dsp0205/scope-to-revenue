@@ -1,41 +1,35 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
-const inter = Inter({
+const montserrat = Montserrat({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Scope & Revenue — out-of-scope request desk",
+  title: "Scope & Revenue — simple scope-to-quote demo",
   description:
-    "Catch out-of-scope client requests, audit them against the contract, price them deterministically, and stage draft replies for the owner.",
+    "A working demo that turns out-of-scope client requests into clear quotes: contract check, exact rate-card pricing, owner decision, draft reply, and revenue tracking.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${instrumentSerif.variable}`}>
+    <html lang="en" className={montserrat.variable}>
       <body>
         <div className="app-shell">
           <Nav />
           <div className="app-main">
             <main className="page">{children}</main>
             <footer className="footer">
-              Draft-only by design — replies are staged for owner review and never sent automatically.
-              All prices are computed in pure Python from the signed rate card.
+              Scope &amp; Revenue is a demo project. Replies are saved as drafts for the owner to
+              review — nothing is sent to clients automatically. Prices are calculated in code from
+              the contract and rate card.
             </footer>
           </div>
         </div>

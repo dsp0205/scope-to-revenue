@@ -22,16 +22,21 @@ export default async function LoginPage() {
           <span>Scope &amp; Revenue</span>
         </div>
         <div className="stack-sm">
-          <span className="eyebrow">Owner desk</span>
-          <h1>Welcome back to the desk.</h1>
+          <span className="eyebrow">Owner demo area</span>
+          <h1>See the internal side of the demo.</h1>
           <p className="muted small">
-            Sign in to review out-of-scope requests, stage draft replies, and track protected
-            revenue.
+            The Playground already shows the public workflow — checking an email and calculating a
+            quote. Signing in unlocks the owner’s desk behind it: making a decision, previewing the
+            saved reply draft, and tracking revenue.
           </p>
         </div>
         <LoginForm />
         <p className="muted small">
-          The owner key stays on the server — the browser only receives a signed, HttpOnly session
+          This is a demo gate, not a customer account. It keeps visitors from changing the demo
+          data by accident. You do not need it to try the Playground.
+        </p>
+        <p className="muted small">
+          The access key is checked on the server — your browser only receives a signed session
           cookie.
         </p>
       </div>

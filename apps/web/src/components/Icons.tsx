@@ -21,6 +21,15 @@ function Icon({ size = 16, children, ...props }: IconProps & { children: ReactNo
   );
 }
 
+export function HomeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4.5 10.5 12 4.5l7.5 6" />
+      <path d="M6.5 9.5v9a1 1 0 0 0 1 1h3.2v-5h2.6v5h3.2a1 1 0 0 0 1-1v-9" />
+    </Icon>
+  );
+}
+
 export function SparklesIcon(props: IconProps) {
   return (
     <Icon {...props}>

@@ -103,11 +103,11 @@ export function QueueClient() {
     <div>
       <div className="page-head">
         <div className="page-head-copy">
-          <span className="eyebrow">Owner desk · review queue</span>
+          <span className="eyebrow">Review queue</span>
           <h1 className="page-title">Every extra request, before it slips through.</h1>
           <p className="lede">
-            Out-of-scope asks are already audited against the contract and priced from the rate card.
-            Pick one to stage a quote, absorb it as goodwill, or park it for later.
+            Each request below has already been checked against the contract and priced from the
+            rate card. Pick one to quote it, absorb it as goodwill, or park it for later.
           </p>
         </div>
         <div className="head-actions">
@@ -178,8 +178,8 @@ export function QueueClient() {
         <div className="empty">
           <strong>Nothing in this view</strong>
           <p>
-            Try another tab, or run a scenario in the{" "}
-            <Link href="/playground">Playground</Link> to stage a new request.
+            Try another tab, or try a sample email in the{" "}
+            <Link href="/playground">Playground</Link> to create a new request.
           </p>
         </div>
       ) : (

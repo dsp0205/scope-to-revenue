@@ -147,7 +147,8 @@ export function AuditView({
             )}
           </p>
           <p className="math-note">
-            Deterministic math: rate card × quantity + contract rush policy. The LLM never prices.
+            How the price is calculated: rate card price × quantity, plus any rush fee from the
+            contract. No AI does the math.
           </p>
         </div>
       </div>

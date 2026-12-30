@@ -176,8 +176,8 @@ export function RevenueClient() {
               <div className="empty">
                 <strong>No ledger events yet</strong>
                 <p>
-                  Run a scenario in the <Link href="/playground">Playground</Link> and stage a
-                  decision to see the ledger fill in.
+                  Try a sample email in the <Link href="/playground">Playground</Link> and make a
+                  decision to see revenue appear here.
                 </p>
               </div>
             ) : (
