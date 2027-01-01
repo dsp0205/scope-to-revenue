@@ -1,61 +1,61 @@
 {
   "ok": true,
-  "checked_at": "2026-12-31 13:44 UTC",
+  "checked_at": "2027-01-01 14:17 UTC",
   "headline": "Scope & Revenue: all systems OK",
   "checks": [
     {
       "name": "Vercel home page",
       "ok": true,
       "detail": "200 \u00b7 hero, repo and LinkedIn links present",
-      "duration_ms": 1017
+      "duration_ms": 981
     },
     {
       "name": "Vercel Playground page",
       "ok": true,
       "detail": "200 \u00b7 guided demo renders",
-      "duration_ms": 233
+      "duration_ms": 245
     },
     {
       "name": "Vercel owner demo page",
       "ok": true,
       "detail": "200 \u00b7 one-click visitor entry present",
-      "duration_ms": 200
+      "duration_ms": 217
     },
     {
       "name": "Render API + Supabase DB",
       "ok": true,
       "detail": "ok \u00b7 env=prod \u00b7 email=console \u00b7 llm=off \u00b7 dbos=off",
-      "duration_ms": 47821
+      "duration_ms": 46984
     },
     {
       "name": "Vercel -> Render scenarios API",
       "ok": true,
       "detail": "4 sample emails returned through Vercel -> Render",
-      "duration_ms": 1333
+      "duration_ms": 1045
     },
     {
       "name": "Visitor demo entry",
       "ok": true,
       "detail": "200 \u00b7 signed visitor session cookie issued",
-      "duration_ms": 901
+      "duration_ms": 801
     },
     {
       "name": "Owner queue + Supabase read",
       "ok": true,
-      "detail": "200 \u00b7 2 request(s) readable across Vercel -> Render -> Supabase",
-      "duration_ms": 1931
+      "detail": "200 \u00b7 8 request(s) readable across Vercel -> Render -> Supabase",
+      "duration_ms": 1784
     },
     {
       "name": "Vercel -> Render owner key check",
       "ok": true,
       "detail": "200 \u00b7 backend owner key accepted, draft_only=true",
-      "duration_ms": 251
+      "duration_ms": 318
     },
     {
       "name": "GitHub repo + README",
       "ok": true,
       "detail": "public \u00b7 homepage set \u00b7 README links live demo",
-      "duration_ms": 572
+      "duration_ms": 772
     }
   ]
 }
